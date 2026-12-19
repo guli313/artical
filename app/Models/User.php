@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'api_token',
     ];
 
     /**
@@ -56,5 +57,10 @@ class User extends Authenticatable
     public function isUser(): bool
     {
         return $this->role === 'user';
+    }
+
+    public function articles()
+    {
+        return $this->hasMany(Article::class);
     }
 }

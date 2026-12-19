@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,20 +15,42 @@ class AdminController extends Controller
         $this->middleware('role:admin');
     }
 
-    // Show all users
+    // Users dashboard
     public function dashboard()
     {
         $users = User::where('id', '!=', auth()->id())->get();
         return view('admin.dashboard', compact('users'));
     }
 
-    // Show create form
+    // Articles pending approval
+    public function articles()
+    {
+        $pending  = Article::where('status', 'pending')->with('user')->latest()->get();
+        $approved = Article::where('status', 'approved')->with('user')->latest()->get();
+        $rejected = Article::where('status', 'rejected')->with('user')->latest()->get();
+        return view('admin.articles', compact('pending', 'approved', 'rejected'));
+    }
+
+    // Approve article
+    public function approveArticle($id)
+    {
+        Article::findOrFail($id)->update(['status' => 'approved']);
+        return redirect()->route('admin.articles')->with('success', 'Article approved!');
+    }
+
+    // Reject article
+    public function rejectArticle($id)
+    {
+        Article::findOrFail($id)->update(['status' => 'rejected']);
+        return redirect()->route('admin.articles')->with('success', 'Article rejected!');
+    }
+
+    // User CRUD
     public function create()
     {
         return view('admin.create');
     }
 
-    // Store new user
     public function store(Request $request)
     {
         $request->validate([
@@ -44,46 +67,35 @@ class AdminController extends Controller
             'role'     => $request->role,
         ]);
 
-        return redirect()->route('admin.dashboard')->with('success', 'User created successfully!');
+        return redirect()->route('admin.dashboard')->with('success', 'User created!');
     }
 
-    // Show edit form
     public function edit($id)
     {
         $user = User::findOrFail($id);
         return view('admin.edit', compact('user'));
     }
 
-    // Update user
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-
         $request->validate([
             'name'  => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $id,
             'role'  => 'required|in:admin,user',
         ]);
 
-        $data = [
-            'name'  => $request->name,
-            'email' => $request->email,
-            'role'  => $request->role,
-        ];
-
+        $data = ['name' => $request->name, 'email' => $request->email, 'role' => $request->role];
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
-
         $user->update($data);
-
-        return redirect()->route('admin.dashboard')->with('success', 'User updated successfully!');
+        return redirect()->route('admin.dashboard')->with('success', 'User updated!');
     }
 
-    // Delete user
     public function destroy($id)
     {
         User::findOrFail($id)->delete();
-        return redirect()->route('admin.dashboard')->with('success', 'User deleted successfully!');
+        return redirect()->route('admin.dashboard')->with('success', 'User deleted!');
     }
 }

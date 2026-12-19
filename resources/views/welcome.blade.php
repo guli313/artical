@@ -1,29 +1,55 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>Artical</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: sans-serif;
+            background: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1b1b18;
+            letter-spacing: -1px;
+        }
+        .buttons { display: flex; gap: 12px; }
+        a.login {
+            padding: 10px 28px;
+            border: 2px solid #1b1b18;
+            color: #1b1b18;
+            background: #fff;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.register {
+            padding: 10px 28px;
+            border: 2px solid #1b1b18;
+            color: #fff;
+            background: #1b1b18;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+    </style>
 </head>
-<body style="margin:0; font-family: sans-serif; background:#f5f5f5; display:flex; justify-content:center; align-items:center; min-height:100vh;">
-
-    <div style="display:flex; gap:16px;">
-
-        @if (Route::has('login'))
-            <a href="{{ route('login') }}"
-               style="padding:12px 30px; border:2px solid #333; color:#333; background:transparent; border-radius:8px; font-size:15px; font-weight:600; text-decoration:none;">
-                Log in
-            </a>
-        @endif
-
-        @if (Route::has('register'))
-            <a href="{{ route('register') }}"
-               style="padding:12px 30px; border:2px solid #333; color:#fff; background:#333; border-radius:8px; font-size:15px; font-weight:600; text-decoration:none;">
-                Register
-            </a>
-        @endif
-
+<body>
+    <h1>Artical</h1>
+    <div class="buttons">
+        <a href="{{ route('login') }}" class="login">Login</a>
+        <a href="{{ route('register') }}" class="register">Register</a>
     </div>
-
 </body>
 </html>
